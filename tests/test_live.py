@@ -350,8 +350,8 @@ class TestDoipHelpers:
 
 class TestExchangeDoip:
     def _make_routing_resp(self, code: int = 0x10) -> bytes:
-        # payload: client_la(2) + ecu_la(2) + logical_addr(2) + OEM(2) + code(1)
-        body = struct.pack(">HHHHb", 0x0E00, 0x0001, 0x0E00, 0x0001, code)
+        # ISO 13400-2 Table 26: client_la(2) + doip_la(2) + code(1) + reserved(4)
+        body = struct.pack(">HHBl", 0x0E00, 0x0001, code, 0)
         return _make_doip(_PT_ROUTING_RESP, body)
 
     def _make_diag_resp(self, uds_payload: bytes) -> bytes:

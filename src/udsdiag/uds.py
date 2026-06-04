@@ -67,7 +67,7 @@ _DID_REQUIRED: frozenset[int] = frozenset({0x22, 0x24, 0x2E, 0x2F})
 
 # SIDs that require a non-empty payload (beyond SID + DID)
 _PAYLOAD_REQUIRED: frozenset[int] = frozenset(
-    {0x2E, 0x34, 0x35, 0x36, 0x3D, 0x84}
+    {0x2E, 0x34, 0x35, 0x36, 0x38, 0x3D, 0x84}
 )
 
 
@@ -119,9 +119,19 @@ class UdsMessage:
     def from_payload(cls, data: bytes) -> UdsMessage:
         if not data:
             raise DiagnosticError("UDS payload is empty")
-        did = int.from_bytes(data[1:3], "big") if len(data) >= 3 else None
-        payload = data[3:] if did is not None else data[1:]
-        return cls(service_id=data[0], did=did, payload=payload)
+        sid = data[0]
+        # Only extract a DID for services that carry a 2-byte DID at bytes [1:3].
+        # Request SIDs in _DID_REQUIRED and their positive response counterparts (+0x40).
+        has_did = sid in _DID_REQUIRED or (
+            0x40 <= sid < 0x7F and (sid - 0x40) in _DID_REQUIRED
+        )
+        if has_did and len(data) >= 3:
+            did: int | None = int.from_bytes(data[1:3], "big")
+            payload = data[3:]
+        else:
+            did = None
+            payload = data[1:]
+        return cls(service_id=sid, did=did, payload=payload)
 
     def status(self) -> str:
         if self.service_id == 0x7F:
