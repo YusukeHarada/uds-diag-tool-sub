@@ -204,7 +204,7 @@ def _doip_routing_activation(sock: socket.socket, source_address: int) -> None:
         )
     if len(payload) < 9:
         raise DiagnosticError("DoIP: Routing Activation Response too short")
-    code = payload[8]
+    code = payload[4]
     if code not in _ROUTING_SUCCESS_CODES:
         raise DiagnosticError(f"DoIP: Routing Activation denied (code=0x{code:02X})")
 

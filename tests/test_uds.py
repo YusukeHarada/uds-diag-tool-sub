@@ -208,9 +208,40 @@ class TestSidValidation:
         with pytest.raises(DiagnosticError, match="non-empty payload"):
             UdsMessage(0x36, None, b"").validate_client_request()
 
+    def test_0x35_requires_payload(self) -> None:
+        from udsdiag.uds import DiagnosticError, UdsMessage
+        with pytest.raises(DiagnosticError, match="non-empty payload"):
+            UdsMessage(0x35, None, b"").validate_client_request()
+
+    def test_0x35_valid(self) -> None:
+        from udsdiag.uds import UdsMessage
+        UdsMessage(0x35, None, b"\x00\x44\x00\x00\x10\x00\x00\x04").validate_client_request()
+
+    def test_0x38_requires_payload(self) -> None:
+        from udsdiag.uds import DiagnosticError, UdsMessage
+        with pytest.raises(DiagnosticError, match="non-empty payload"):
+            UdsMessage(0x38, None, b"").validate_client_request()
+
+    def test_0x38_valid(self) -> None:
+        from udsdiag.uds import UdsMessage
+        UdsMessage(0x38, None, b"\x01\x00\x04test").validate_client_request()
+
     def test_0x85_valid(self) -> None:
         from udsdiag.uds import UdsMessage
         UdsMessage(0x85, None, b"\x01").validate_client_request()
+
+
+def test_from_payload_negative_response_no_did() -> None:
+    """Negative response [0x7F, SID, NRC] must not treat SID+NRC as a DID."""
+    msg = UdsMessage.from_payload(b"\x7F\x22\x31")
+    assert msg == UdsMessage(service_id=0x7F, did=None, payload=b"\x22\x31")
+    assert msg.status() == "negative_response"
+
+
+def test_from_payload_non_did_service_long_payload() -> None:
+    """A 4-byte request for a non-DID service must keep all post-SID bytes in payload."""
+    msg = UdsMessage.from_payload(b"\x19\x04\xFF\xFF")
+    assert msg == UdsMessage(service_id=0x19, did=None, payload=b"\x04\xFF\xFF")
 
 
 def test_subfunc_required_sid_without_range_entry() -> None:
