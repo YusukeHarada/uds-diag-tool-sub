@@ -1,5 +1,16 @@
 # J1939 / Ethernet UDS Diagnostic CLI
 
+> [!IMPORTANT]
+> **このリポジトリの開発は終了しました。後継は [vehicle-diag](https://github.com/YusukeHarada/vehicle-diag) です。**
+>
+> CSV での一括実行と入力チェックは vehicle-diag の `diag batch` に移しました。コマンドの対応と、入力 CSV の扱いが変わる点は[移行表](https://github.com/YusukeHarada/vehicle-diag#旧ツールからの移行)を参照してください。独自の UDP 通信と、フレーム CSV の変換（`server` / `receive`）は移していません。
+>
+> A-SPICE のトレーサビリティ文書（[docs/TRACEABILITY.md](docs/TRACEABILITY.md)）は、このリポジトリに保管しています。
+>
+> このリポジトリには次の不具合が残っています（vehicle-diag では修正済み）。
+> - CAN で複数フレームのリクエストを送ると、Flow Control を待たずに送信する
+> - 応答抑制ビット（`3E 80` など）を指定したリクエストを拒否する
+
 J1939（CAN）または Ethernet 上で UDS（Unified Diagnostic Services, ISO 14229-1）の診断通信を行う Python 製 CLI ツールです。
 
 テスター（診断器）側として動作し、UDS リクエストを CSV で管理・送受信します。
